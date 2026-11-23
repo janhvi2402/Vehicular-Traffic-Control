@@ -77,10 +77,13 @@ except Exception as e:
     check(False, "could not read GridEnvConfig", repr(e))
 try:   # constants that compute_objective_J.py / switch_cost_probe.py / verify_step4.py hardcode
     f = GridEnvConfig.__dataclass_fields__
-    check(f["lambda_s"].default == 0.3, "env lambda_s == 0.3 (hardcoded in the J table and probes)", str(f["lambda_s"].default))
-    check(d.gamma == p.gamma == 0.99, "gamma == 0.99 for both algorithms (hardcoded in the J table and probes)", f"{d.gamma} / {p.gamma}")
+    check(f["reward_mode"].default == "queue_wait", "env default reward_mode == 'queue_wait' (stationary cost; required for the average-reward CA)", str(f["reward_mode"].default))
+    check(f["reward_alpha"].default == 0.5, "env reward_alpha == 0.5", str(f["reward_alpha"].default))
+    check(f["lambda_s"].default == 0.5, "env lambda_s == 0.5 (value chosen by scripts/pilot_reward.py; read by compute_objective_J.py)", str(f["lambda_s"].default))
+    check(d.gamma == p.gamma == ACConfig().gamma == 0.99, "gamma == 0.99 for DQN, PPO and AC", f"{d.gamma} / {p.gamma} / {ACConfig().gamma}")
 except Exception as e:
     check(False, "could not check lambda_s / gamma", repr(e))
+check(os.environ.get("TLS_LAMBDA_S") is None, "TLS_LAMBDA_S is not set (pilot-only override of lambda_s)", str(os.environ.get("TLS_LAMBDA_S")))
 import glob
 check(not glob.glob(os.path.join(ROOT, "scripts", "*field*")), "no old *field* scripts left in scripts/ (replaced by eval_fixed_time / make_fixed_time_figures)",
       ", ".join(os.path.basename(x) for x in glob.glob(os.path.join(ROOT, "scripts", "*field*"))))

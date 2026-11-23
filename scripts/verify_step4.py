@@ -1,4 +1,5 @@
-"""Step 4 verification: reward = (w(t-1)-w(t)) - lambda_s*[phase change executed] - lambda_w*[wasted vote]."""
+"""Step 4 verification. Default reward (queue_wait): r_i = -(alpha*q_i + (1-alpha)*w_i/decision_interval) - lambda_s*[phase change].
+Legacy reward (delta_wait, pinned explicitly below): r_i = (w_i(t-1)-w_i(t)) - lambda_s*[phase change] - lambda_w*[wasted vote]."""
 import sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,7 +28,7 @@ def run(policy, **kw):
 hold = lambda o, rng: np.zeros(len(o["node_features"]), int)
 sparse = lambda o, rng: ((rng.random(len(o["node_features"])) < 0.15) & (o["action_mask"] > 0.5)).astype(int)
 
-print("default reward_mode:", GridEnvConfig(NET, ROUTE).reward_mode, "| lambda_s:", GridEnvConfig(NET, ROUTE).lambda_s,
+print("default reward_mode:", GridEnvConfig(NET, ROUTE).reward_mode, "| alpha:", GridEnvConfig(NET, ROUTE).reward_alpha, "| lambda_s:", GridEnvConfig(NET, ROUTE).lambda_s,
       "| lambda_w:", GridEnvConfig(NET, ROUTE).lambda_w)
 try:
     GridEnvConfig(NET, ROUTE, reward_mode="bogus"); print("FAIL: bogus mode accepted")
@@ -35,7 +36,7 @@ except ValueError as e:
     print("bad reward_mode rejected: OK")
 
 for name, pol in [("hold-forever (all switches forced)", hold), ("sparse votes (mixed voted+forced)", sparse)]:
-    A, c = run(pol, lambda_s=0.3); B, _ = run(pol, lambda_s=0.0)
+    A, c = run(pol, lambda_s=0.3, reward_mode="delta_wait"); B, _ = run(pol, lambda_s=0.0, reward_mode="delta_wait")
     n_change = sum(int((x["forced"] | x["honored"].astype(bool)).sum()) for x in A)
     n_forced = sum(int(x["forced"].sum()) for x in A); n_hon = sum(int(x["honored"].sum()) for x in A)
     diff = sum(float(b["ar"].sum() - a["ar"].sum()) for a, b in zip(A, B))
@@ -50,7 +51,14 @@ for name, pol in [("hold-forever (all switches forced)", hold), ("sparse votes (
 C, c = run(sparse, reward_mode="queue_wait_absolute")
 err = max(float(np.abs(x["ar"] - (-0.01 * (0.5 * x["qj"] + 0.5 * x["wj"]) - 0.3 * (x["forced"] | x["honored"].astype(bool)))).max()) for x in C)
 print(f"\n[queue_wait_absolute] max |r_i - formula| = {err:.2e}; queue still logged: mean total_queue_length = {np.mean([x['q'] for x in C]):.2f}")
-D, _ = run(sparse)
-print(f"[delta_wait default]   queue logged: mean total_queue_length = {np.mean([x['q'] for x in D]):.2f}")
+D, cD = run(sparse)
+print(f"[default reward_mode={cD.reward_mode}] queue logged: mean total_queue_length = {np.mean([x['q'] for x in D]):.2f}")
+assert cD.reward_mode == "queue_wait", "default reward must be queue_wait"
+errQ = max(float(np.abs(x["ar"] - (-(cD.reward_alpha * x["qj"] + (1 - cD.reward_alpha) * x["wj"] / cD.decision_interval) - cD.lambda_s * (x["forced"] | x["honored"].astype(bool)))).max()) for x in D)
+print(f"[queue_wait default] max |r_i - formula| = {errQ:.2e}")
+assert errQ < 1e-3
+E0, _ = run(sparse, lambda_s=0.0)
+chg = sum(int((x["forced"] | x["honored"].astype(bool)).sum()) for x in D); chg0 = sum(int((x["forced"] | x["honored"].astype(bool)).sum()) for x in E0)
+print(f"[queue_wait] phase changes lambda_s default vs 0: {chg} vs {chg0} (same actions, only the reward differs)")
 assert err < 1e-3
 print("\nALL STEP 4 CHECKS PASSED")

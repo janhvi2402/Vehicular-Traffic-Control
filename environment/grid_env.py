@@ -89,9 +89,15 @@ class GridEnvConfig:
     min_green: int = 10                        # seconds before a switch vote is honored
     yellow_time: int = 4                       # must match the yellow phases baked into the .net.xml
     max_green: int = 90                        # used only to normalize the "elapsed phase time" feature
-    lambda_s: float = 0.3                      # cost per executed phase change (voted OR forced max_green; both burn yellow time)
+    lambda_s: float = 0.5                      # cost per executed phase change, in the same units as the per-step congestion cost below
+                                               # (voted OR forced max_green; both burn yellow time). Chosen by scripts/pilot_reward.py.
     lambda_w: float = 0.0                      # cost per wasted vote; 0 because algorithms mask ineligible votes
-    reward_mode: str = "delta_wait"            # "delta_wait" (default) or "queue_wait_absolute"; see step()
+    # Reward (see step()). DEFAULT "queue_wait": r_i = -(alpha*q_i + (1-alpha)*w_i/decision_interval) - lambda_s*[phase change].
+    # This is a STATIONARY cost, so it is valid for discounted (DQN, PPO, AC) AND average-reward (CA) learners and its long-run
+    # mean is the same quantity every algorithm is evaluated on. "delta_wait" (w(t-1)-w(t), telescoping) is kept only to reproduce
+    # the first round of results; it has NO congestion signal under average reward.
+    reward_mode: str = "queue_wait"            # "queue_wait" | "delta_wait" (legacy) | "queue_wait_absolute" (legacy, 0.01 scale)
+    reward_alpha: float = 0.5                  # weight of queue vs waiting-time cost (alpha = beta = 0.5 as in Prashanth & Bhatnagar / Salmalge & Bhatnagar)
     waiting_speed_threshold: float = 0.1        # m/s; matches SUMO's own "halting" definition --
                                                  # a vehicle below this speed counts as waiting,
                                                  # used only for the per-vehicle wait tracking below
@@ -101,8 +107,14 @@ class GridEnvConfig:
     seed: int = 0
 
     def __post_init__(self):
-        if self.reward_mode not in ("delta_wait", "queue_wait_absolute"):
-            raise ValueError(f"reward_mode must be 'delta_wait' or 'queue_wait_absolute', got {self.reward_mode!r}")
+        if self.reward_mode not in ("queue_wait", "delta_wait", "queue_wait_absolute"):
+            raise ValueError(f"reward_mode must be 'queue_wait', 'delta_wait' or 'queue_wait_absolute', got {self.reward_mode!r}")
+        _ov = os.environ.get("TLS_LAMBDA_S")          # PILOT ONLY (scripts/pilot_reward.py); preflight_check.py fails if it is set
+        if _ov is not None:
+            self.lambda_s = float(_ov)
+            print(f"WARNING: lambda_s overridden to {self.lambda_s} by TLS_LAMBDA_S (pilot runs only)", flush=True)
+        if not 0.0 <= self.reward_alpha <= 1.0:
+            raise ValueError(f"reward_alpha must be in [0, 1], got {self.reward_alpha}")
 
 
 # --------------------------------------------------------------------------- #
@@ -315,7 +327,17 @@ class TrafficGridEnv(gym.Env):
         # a phase change executed this step = honored voted switch OR forced max_green switch
         # (both cost yellow time, so neither is free)
         phase_change = self._step_honored | forced_switches
-        if self.cfg.reward_mode == "delta_wait":
+        if self.cfg.reward_mode == "queue_wait":
+            # r_i = -(alpha*q_i + (1-alpha)*w_i/decision_interval) - lambda_s*[phase change] - lambda_w*[wasted vote]
+            #   q_i  = vehicles halted on junction i's incoming lanes (uncapped);  w_i = SUMO waiting time summed over those lanes (s).
+            #   w_i / decision_interval turns waiting seconds into "decision-interval equivalents", so both terms are O(1) per junction
+            #   (about 1.1 and 1.2 under a good policy here); without it the waiting term would dominate by ~5x.
+            # Stationary cost: E[r] depends on how congested the network is, so average-reward learners (CA) see the congestion
+            # signal that the telescoping "delta_wait" reward removes. Time-average of -r over junctions = J in compute_objective_J.py.
+            a = self.cfg.reward_alpha
+            agent_rewards = -(a * queue_now + (1.0 - a) * wait_now / self.cfg.decision_interval)
+            agent_rewards = agent_rewards - self.cfg.lambda_s * phase_change - self.cfg.lambda_w * wasted_votes
+        elif self.cfg.reward_mode == "delta_wait":
             # r_i = (w_i(t-1) - w_i(t)) - lambda_s*[phase change] - lambda_w*[wasted vote]
             agent_rewards = self._prev_wait - wait_now  # positive = less waiting than before
             agent_rewards = agent_rewards - self.cfg.lambda_s * phase_change - self.cfg.lambda_w * wasted_votes
