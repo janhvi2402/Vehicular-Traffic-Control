@@ -1,8 +1,8 @@
 {
   "always_switch": {
     "total_reward": {
-      "mean": -1174.0999999999935,
-      "std": 8.50235261559999
+      "mean": -15644.400000011921,
+      "std": 91.70173356836995
     },
     "mean_waiting_time": {
       "mean": 98.80416666666667,
@@ -63,8 +63,8 @@
   },
   "max_pressure": {
     "total_reward": {
-      "mean": -1100.410000000001,
-      "std": 31.3351384231824
+      "mean": -13429.759998720885,
+      "std": 167.37792340005484
     },
     "mean_waiting_time": {
       "mean": 82.24805555555557,
@@ -125,48 +125,48 @@
   },
   "algo": {
     "total_reward": {
-      "mean": -1040.2100000000012,
-      "std": 26.31221959470545
+      "mean": -13912.439999836683,
+      "std": 200.7616155315191
     },
     "mean_waiting_time": {
-      "mean": 87.80152777777778,
-      "std": 1.4019168769167274
+      "mean": 85.57694444444444,
+      "std": 1.5920398050114002
     },
     "final_step_waiting_time": {
-      "mean": 88.1,
-      "std": 23.92258347252654
+      "mean": 92.2,
+      "std": 27.025173449952177
     },
     "throughput": {
-      "mean": 3779.4,
-      "std": 3.261901286060018
+      "mean": 3781.0,
+      "std": 3.1304951684997055
     },
     "mean_queue_length": {
-      "mean": 17.002916666666668,
-      "std": 0.18244677263705936
+      "mean": 16.56861111111111,
+      "std": 0.24393586614133514
     },
     "n_switch_votes": {
-      "mean": 3169.0,
-      "std": 14.580809305384937
+      "mean": 3572.4,
+      "std": 7.418894796396564
     },
     "n_forced_switches": {
-      "mean": 4.7,
-      "std": 0.45825756949558405
+      "mean": 0.0,
+      "std": 0.0
     },
     "n_steps": {
       "mean": 720.0,
       "std": 0.0
     },
     "mean_vehicle_wait": {
-      "mean": 19.414759368914833,
-      "std": 0.16105601837535277
+      "mean": 19.067407241127754,
+      "std": 0.20369497448968552
     },
     "max_vehicle_wait": {
-      "mean": 86.9,
-      "std": 13.619471355379401
+      "mean": 80.0,
+      "std": 7.14142842854285
     },
     "n_vehicles_completed": {
-      "mean": 3779.4,
-      "std": 3.261901286060018
+      "mean": 3781.0,
+      "std": 3.1304951684997055
     },
     "n_teleports": {
       "mean": 0.0,
@@ -177,58 +177,58 @@
       "std": 0.0
     },
     "n_greens": {
-      "mean": 3173.7,
-      "std": 14.477914214416385
+      "mean": 3572.4,
+      "std": 7.418894796396564
     },
     "share_greens_at_max_green": {
-      "mean": 0.0014810888784073343,
-      "std": 0.0001458194052797447
+      "mean": 0.0,
+      "std": 0.0
     }
   },
   "ppo": {
     "total_reward": {
-      "mean": -1040.2100000000012,
-      "std": 26.31221959470545
+      "mean": -13912.439999836683,
+      "std": 200.7616155315191
     },
     "mean_waiting_time": {
-      "mean": 87.80152777777778,
-      "std": 1.4019168769167274
+      "mean": 85.57694444444444,
+      "std": 1.5920398050114002
     },
     "final_step_waiting_time": {
-      "mean": 88.1,
-      "std": 23.92258347252654
+      "mean": 92.2,
+      "std": 27.025173449952177
     },
     "throughput": {
-      "mean": 3779.4,
-      "std": 3.261901286060018
+      "mean": 3781.0,
+      "std": 3.1304951684997055
     },
     "mean_queue_length": {
-      "mean": 17.002916666666668,
-      "std": 0.18244677263705936
+      "mean": 16.56861111111111,
+      "std": 0.24393586614133514
     },
     "n_switch_votes": {
-      "mean": 3169.0,
-      "std": 14.580809305384937
+      "mean": 3572.4,
+      "std": 7.418894796396564
     },
     "n_forced_switches": {
-      "mean": 4.7,
-      "std": 0.45825756949558405
+      "mean": 0.0,
+      "std": 0.0
     },
     "n_steps": {
       "mean": 720.0,
       "std": 0.0
     },
     "mean_vehicle_wait": {
-      "mean": 19.414759368914833,
-      "std": 0.16105601837535277
+      "mean": 19.067407241127754,
+      "std": 0.20369497448968552
     },
     "max_vehicle_wait": {
-      "mean": 86.9,
-      "std": 13.619471355379401
+      "mean": 80.0,
+      "std": 7.14142842854285
     },
     "n_vehicles_completed": {
-      "mean": 3779.4,
-      "std": 3.261901286060018
+      "mean": 3781.0,
+      "std": 3.1304951684997055
     },
     "n_teleports": {
       "mean": 0.0,
@@ -239,18 +239,18 @@
       "std": 0.0
     },
     "n_greens": {
-      "mean": 3173.7,
-      "std": 14.477914214416385
+      "mean": 3572.4,
+      "std": 7.418894796396564
     },
     "share_greens_at_max_green": {
-      "mean": 0.0014810888784073343,
-      "std": 0.0001458194052797447
+      "mean": 0.0,
+      "std": 0.0
     }
   },
   "random": {
     "total_reward": {
-      "mean": -1127.8499999999992,
-      "std": 109.30089889840805
+      "mean": -28662.070006376503,
+      "std": 639.8611213885351
     },
     "mean_waiting_time": {
       "mean": 244.5322222222222,
@@ -311,8 +311,8 @@
   },
   "fixed_cycle": {
     "total_reward": {
-      "mean": -1174.0999999999935,
-      "std": 8.50235261559999
+      "mean": -15644.400000011921,
+      "std": 91.70173356836995
     },
     "mean_waiting_time": {
       "mean": 98.80416666666667,
@@ -372,5 +372,11 @@
     }
   },
   "fixed_cycle_seconds_used": 10.0,
-  "normalized_performance_pct_vs_fixed_cycle": -189.49189189191097
+  "normalized_performance_pct_vs_fixed_cycle": 113.30468508825659,
+  "sumo": {
+    "binary": "C:\\Users\\STUDENT\\Downloads\\sumo-win64extra-1.27.1\\sumo-1.27.1\\bin\\sumo.EXE",
+    "version": "Eclipse SUMO sumo 1.27.1",
+    "python": "C:\\Users\\STUDENT\\.conda\\envs\\traffic\\python.exe",
+    "traci": "C:\\Users\\STUDENT\\Downloads\\sumo-win64extra-1.27.1\\sumo-1.27.1\\tools\\traci\\__init__.py"
+  }
 }

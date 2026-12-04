@@ -21,7 +21,7 @@
   "epsilon_start": 1.0,
   "epsilon_end": 0.1,
   "epsilon_decay_fraction": 0.1,
-  "eval_epsilon": 0.05,
+  "eval_epsilon": 0.0,
   "reward_clip": 50.0,
   "total_env_steps": 360000,
   "episode_seconds": 3600,
