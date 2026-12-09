@@ -9,6 +9,11 @@ The actor is MASKED: when a junction is not eligible to switch (yellow, or elaps
 to -1e9 with the SAME function PPO uses (ppo.actor_critic.mask_switch_logits), so P(switch) = 0 there, the sampled /
 argmax action is 'hold', its log-probability is 0 and its entropy is 0. `eligible` is a required argument so an
 unmasked policy cannot be built by accident.
+
+The actor LOGITS are BOUNDED to [-LOGIT_CAP, LOGIT_CAP] (C * tanh(logit / C)): the projection of the policy parameters used in the
+actor recursions of Konda-Borkar and Bhatnagar-Borkar-Guin. No action can then reach probability 0 (P >= 1 / (1 + e^(2C)), about 1.8% for C = 2),
+so the policy keeps exploring and cannot freeze on "always switch". Training and evaluation both build ActorNetwork, so the same
+bound applies to both. ca/ and gnn/ use this constant too.
 """
 from __future__ import annotations
 
@@ -17,6 +22,8 @@ import torch.nn as nn
 from torch.distributions import Categorical
 
 from ppo.actor_critic import mask_switch_logits   # single definition of the masking rule, shared with PPO
+
+LOGIT_CAP = 2.0
 
 
 def _mlp(input_dim: int, hidden_sizes: tuple, output_dim: int) -> nn.Sequential:
@@ -34,7 +41,7 @@ class ActorNetwork(nn.Module):
         self.net = _mlp(input_dim, hidden_sizes, n_actions)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
+        return LOGIT_CAP * torch.tanh(self.net(x) / LOGIT_CAP)
 
     def masked_logits(self, x: torch.Tensor, eligible: torch.Tensor) -> torch.Tensor:
         return mask_switch_logits(self.forward(x), eligible)

@@ -27,10 +27,12 @@ class ACConfig:
     input_dim: int = 11
     hidden_sizes: tuple = (128, 128)
     n_actions: int = 2
+    adv_norm: bool = False
 
     # ---- algorithm ----
     variant: str = "ac"            # "ac" = critic fast (this study); "ca" = actor fast (discounted ablation only)
     gamma: float = 0.99            # same as dqn/ppo
+    n_step: int = 1                # TD look-ahead in steps: 1 = the original one-step rule; >1 uses ac/nstep.py
     entropy_coeff: float = 0.01    # same as ppo (policy entropy bonus; averaged over all junction rows like PPO)
     reward_clip: float = 50.0      # same as dqn/ppo
 
