@@ -24,16 +24,17 @@ METRICS = [("mean_waiting_time", "Mean waiting time per step (s)"),
            ("mean_vehicle_wait", "Mean wait per vehicle (s)"),
            ("mean_queue_length", "Mean queue length (vehicles)"),
            ("throughput", "Throughput (vehicles arrived)")]
-LABELS = {"fixed_cycle": "Fixed 10 s (tuned)", "fixed_time_90": "Fixed-time 90 s", "fixed_time_60": "Fixed-time 60 s", "max_pressure": "max-pressure"}
+LABELS = {"fixed_cycle": "Fixed 10 s (tuned)", "fixed_time_90": "Fixed-time 90 s", "fixed_time_60": "Fixed-time 60 s", "max_pressure": "max-pressure",
+          "dqn": "DQN", "ppo": "PPO", "ac": "AC", "ca": "CA", "gnn_ca": "GNN-CA"}
 COLORS = {"fixed_time_90": "#C98A00", "fixed_time_60": "#E6B422", "random": "#993556", "fixed_cycle": "#854F0B",
-          "max_pressure": "#7A7A7A", "dqn": "#0F6E56", "ppo": "#2B5FA8", "ac": "#B5651D", "ca": "#7B3FA0"}
+          "max_pressure": "#7A7A7A", "dqn": "#0F6E56", "ppo": "#2B5FA8", "ac": "#B5651D", "ca": "#7B3FA0", "gnn_ca": "#C0392B"}
 
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--runs_dir", default=os.path.join(PROJECT_ROOT, "runs"))
-    p.add_argument("--algos", nargs="+", default=["dqn", "ppo", "ac", "ca"])
+    p.add_argument("--algos", nargs="+", default=["dqn", "ppo", "ac", "ca", "gnn_ca"])
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--summary_name", default="eval_4x4/summary.json")
     p.add_argument("--out", default=None)

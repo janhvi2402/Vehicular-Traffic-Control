@@ -37,6 +37,7 @@ DEFAULT_CHECKPOINTS = {
     "ppo": os.path.join(PROJECT_ROOT, "runs", "ppo_seed0", "actor_critic_final.pt"),
     "ac": os.path.join(PROJECT_ROOT, "runs", "ac_seed0", "actor_final.pt"),
     "ca": os.path.join(PROJECT_ROOT, "runs", "ca_seed0", "actor_final.pt"),
+    "gnn_ca": os.path.join(PROJECT_ROOT, "runs", "gnn_ca_seed0", "actor_final.pt"),
 }
 
 def train_seed_from_checkpoint(path):
@@ -49,7 +50,7 @@ def tagged_name(args, name):
     return f"{stem}_{args.algo}_seed{train_seed_from_checkpoint(args.checkpoint)}{extra}{ext}"
 
 def add_common_args(p: argparse.ArgumentParser):
-    p.add_argument("--algo", default=DEFAULT_ALGO, choices=["dqn", "ppo", "ac", "ca"])
+    p.add_argument("--algo", default=DEFAULT_ALGO, choices=["dqn", "ppo", "ac", "ca", "gnn_ca"])
     p.add_argument("--checkpoint", default=None, help="default: DEFAULT_CHECKPOINTS[algo]")
     p.add_argument("--seed", type=int, default=1000, help="SUMO seed of the episode that is run (eval seeds start at 1000)")
     p.add_argument("--net_file", default=DEFAULT_NET)
@@ -91,10 +92,25 @@ def footer(fig, args, extra=""):
     fig.text(0.005, 0.004, txt, fontsize=6, color="0.35", ha="left", va="bottom")
 
 
-def load_policy(algo, checkpoint):
-    """Deterministic policy: DQN greedy (epsilon=0), PPO / AC / CA argmax of the masked logits. Same choice as the evaluate.py scripts."""
+def _is_twotimescale_run(checkpoint):
+    """True for runs trained by twotimescale/ (their config.json has gae_lambda); False for the old online ac/ca runs."""
+    import json
+    p = os.path.join(os.path.dirname(os.path.abspath(checkpoint)), "config.json")
+    if not os.path.exists(p):
+        return False
+    c = json.load(open(p))
+    return c.get("algo") in ("ac", "ca", "gnn_ca") and "gae_lambda" in c
+
+
+def load_policy(algo, checkpoint, net_file=None):
+    """Deterministic policy: DQN greedy (epsilon=0), PPO / AC / CA / GNN-CA argmax of the masked logits. Same choice as the evaluate.py scripts.
+    AC / CA / GNN-CA runs trained by twotimescale/ are loaded with twotimescale.evaluate.load_actor (net_file sets the graph for GNN-CA)."""
     import torch  # lazy: compare_algorithms.py does not need torch
     device = "cpu"
+    if algo == "gnn_ca" or (algo in ("ac", "ca") and _is_twotimescale_run(checkpoint)):
+        from twotimescale.evaluate import load_actor, policy_fn
+        cfg, actor = load_actor(os.path.dirname(os.path.abspath(checkpoint)), net_file or DEFAULT_NET, checkpoint)
+        return policy_fn(actor, greedy=True), cfg
     if algo == "dqn":
         from dqn.config import DQNConfig
         from dqn.q_network import QNetwork

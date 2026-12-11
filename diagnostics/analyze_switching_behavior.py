@@ -51,7 +51,7 @@ def main():
     p = argparse.ArgumentParser()
     add_common_args(p)
     args, _ = p.parse_known_args()
-    policy, cfg = load_policy(args.algo, args.checkpoint)
+    policy, cfg = load_policy(args.algo, args.checkpoint, args.net_file)
     env = make_env(args, cfg)
     log = run_logged_episode(env, policy, args.seed)
     R = collect(log, env)
@@ -70,6 +70,7 @@ def main():
     for lo, hi in BINS:
         m = (elapsed >= lo) & (elapsed < hi)
         labels.append(bin_label(lo, hi)); rates.append(act[m].mean() if m.any() else 0.0)
+        ns.append(int(m.sum())); ks.append(int(act[m].sum()))          # counts for the Wilson error bars (were never filled)
         print(f"  {bin_label(lo, hi):>9s}: n={int(m.sum()):5d}  switch_rate={rates[-1]:.3f}")
     print("\ncorrelation of the switch decision with:")
     for name, v in [("elapsed", elapsed), ("served_queue", sq), ("waiting_queue", wq),

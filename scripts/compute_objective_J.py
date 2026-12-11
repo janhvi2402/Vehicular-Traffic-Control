@@ -15,7 +15,7 @@ sys.path.insert(0, ROOT)
 from environment.grid_env import GridEnvConfig
 _F = GridEnvConfig.__dataclass_fields__
 ALPHA, LAMBDA_S, DT = _F["reward_alpha"].default, _F["lambda_s"].default, _F["decision_interval"].default
-ALGOS, SEEDS = ["dqn", "ppo", "ac", "ca"], [0, 1, 2]
+ALGOS, SEEDS = ["dqn", "ppo", "ac", "ca", "gnn_ca"], [0, 1, 2]
 NETS = [("4x4", 16), ("3x3", 9)]
 STEPS = 3600 // DT
 BASE = [("random", "Random"), ("always_switch", "Always-switch (= Fixed 10 s)"), ("fixed_cycle", "Fixed 10 s (tuned)"), ("max_pressure", "Max-pressure")]
@@ -43,7 +43,7 @@ for net, nj in NETS:
     rows = [(lab, [terms(ref[k], nj)]) for k, lab in BASE if k in ref]
     for label, s in rep.get(net, {}).items():
         rows.append((f"{label} (main {s['split_main_green']}/side {s['split_side_green']})", [terms(s, s.get("n_agents", nj))]))
-    rows += [(a.upper(), [terms(r["algo"], nj) for r in v]) for a, v in runs.items()]
+    rows += [({"gnn_ca": "GNN-CA"}.get(a, a.upper()), [terms(r["algo"], nj) for r in v]) for a, v in runs.items()]
     for ref_name in ("Fixed-time 90 s", "Fixed-time 60 s"):
         ref_rows = [r for r in rows if r[0].startswith(ref_name)]
         if not ref_rows:

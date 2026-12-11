@@ -8,13 +8,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from environment.sumo_info import stamp_summary
 # ------------------------------- EDIT ------------------------------- #
-ALGOS = os.environ.get("EVAL_ALGOS", "dqn,ppo,ac,ca").split(",")     # env vars let you launch one process per seed/algorithm in parallel
+ALGOS = os.environ.get("EVAL_ALGOS", "dqn,ppo,ac,ca,gnn_ca").split(",")     # env vars let you launch one process per seed/algorithm in parallel
 SEEDS = [int(x) for x in os.environ.get("EVAL_SEEDS", "0,1,2").split(",")]   # e.g. EVAL_SEEDS=1 python scripts/run_eval.py
 EPISODES = 10                    # evaluation episodes (seeds 1000..)
 CYCLE_4X4 = "auto"               # "auto" = read the tuned value from runs/fixed_cycle_choice.json (run scripts/sweep_fixed_cycle.py first)
 CYCLE_3X3 = "auto"               # or put a number of seconds here to force it
 # --------------------------------------------------------------------- #
-CKPT = {"dqn": "qnet_final.pt", "ppo": "actor_critic_final.pt", "ac": "actor_final.pt", "ca": "actor_final.pt"}
+CKPT = {"dqn": "qnet_final.pt", "ppo": "actor_critic_final.pt", "ac": "actor_final.pt", "ca": "actor_final.pt", "gnn_ca": "actor_final.pt"}
 
 def first_existing(folder, patterns):
     for pat in patterns:
@@ -58,7 +58,13 @@ for algo in ALGOS:
         if not os.path.exists(ckpt):
             print(f"SKIP {algo} seed {seed}: no checkpoint at {ckpt}"); continue
         for name, (net, route, cycle) in NETS.items():
-            cmd = [sys.executable, "-m", f"{algo}.evaluate", "--checkpoint", ckpt, "--net_file", net, "--route_file", route,
+            cfg_json = os.path.join(ROOT, run_dir, "config.json")
+            # AC / CA trained by twotimescale/ have "algo" and "gae_lambda" in config.json (old online AC / CA have neither).
+            # Only ac / ca / gnn_ca are ever routed there: dqn and ppo always use their own evaluate.py.
+            cj = json.load(open(cfg_json)) if os.path.exists(cfg_json) else {}
+            new_code = algo in ("ac", "ca", "gnn_ca") and cj.get("algo") == algo and "gae_lambda" in cj
+            module = ["twotimescale.evaluate", "--run", os.path.join(ROOT, run_dir)] if (algo == "gnn_ca" or new_code) else [f"{algo}.evaluate"]
+            cmd = [sys.executable, "-m", *module, "--checkpoint", ckpt, "--net_file", net, "--route_file", route,
                    "--episodes", str(EPISODES), "--out", os.path.join(ROOT, run_dir, f"eval_{name}")]
             if cycle is not None: cmd += ["--fixed_cycle_seconds", str(cycle)]
             print("\n$", " ".join(cmd), flush=True)

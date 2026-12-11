@@ -8,12 +8,12 @@ Run scripts/run_eval.py first. Diagnostics support dqn, ppo, ac and ca (diagnost
 import os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ------------------------------------------------------------------ #
-ALGOS = ["dqn", "ppo", "ac", "ca"]        # EDIT
+ALGOS = ["dqn", "ppo", "ac", "ca", "gnn_ca"]        # EDIT
 SEEDS = [0, 1, 2]                   # EDIT: seeds used by the aggregate figures
 BEHAVIOUR_SEED = 0            # which trained seed the behaviour diagnostics use
 EVAL_SEED = "1000"            # SUMO seed of the single diagnostic episode (an evaluation seed)
 # ------------------------------------------------------------------ #
-CKPT = {"dqn": "qnet_final.pt", "ppo": "actor_critic_final.pt", "ac": "actor_final.pt", "ca": "actor_final.pt"}
+CKPT = {"dqn": "qnet_final.pt", "ppo": "actor_critic_final.pt", "ac": "actor_final.pt", "ca": "actor_final.pt", "gnn_ca": "actor_final.pt"}
 results = []
 
 

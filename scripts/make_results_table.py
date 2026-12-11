@@ -7,7 +7,7 @@ Writes runs/aggregate/results_table.md and results_table.csv and prints the mark
 import csv, json, os
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALGOS = ["dqn", "ppo", "ac", "ca"]
+ALGOS = ["dqn", "ppo", "ac", "ca", "gnn_ca"]
 SEEDS = [0, 1, 2]
 NETS = [("4x4", 16), ("3x3", 9)]
 BASELINES = [("random", "Random"), ("fixed_cycle", "Fixed 10 s (tuned)"), ("fixed_time_60", "Fixed-time 60 s"), ("max_pressure", "Max-pressure")]
@@ -51,7 +51,7 @@ for net, nj in NETS:
         v = ref.get('fixed_cycle_seconds_used'); base_txt = f"fixed-time baseline: {v}{' s' if isinstance(v, (int, float)) else ''}"
     md += [f"### {net} grid  ({base_txt}; algorithms: mean ± std over {', '.join(f'{a}: {len(v)}' for a, v in runs.items())} training seeds)", "",
            "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    entries = [(b, lab, None) for b, lab in BASELINES if all(b in r for r in allr)] + [(a, a.upper(), runs[a]) for a in runs]
+    entries = [(b, lab, None) for b, lab in BASELINES if all(b in r for r in allr)] + [(a, {"gnn_ca": "GNN-CA"}.get(a, a.upper()), runs[a]) for a in runs]
     for key, lab, rr in entries:
         cells, flat = [lab], {"network": net, "policy": lab}
         for m, mlab in METRICS:

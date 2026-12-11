@@ -25,7 +25,7 @@ def main():
     p.add_argument("--t1", type=float, default=600.0, help="timeline window end (s)")
     args, _ = p.parse_known_args()
 
-    policy, cfg = load_policy(args.algo, args.checkpoint)
+    policy, cfg = load_policy(args.algo, args.checkpoint, args.net_file)
     env = make_env(args, cfg)
     log = run_logged_episode(env, policy, args.seed)
     ycfg, tl_ids = env.cfg, list(env.tl_ids)

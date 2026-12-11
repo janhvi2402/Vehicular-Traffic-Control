@@ -10,10 +10,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from diagnostics.diag_common import DEFAULT_NET, DEFAULT_ROUTE, load_policy, make_env, run_logged_episode
 
-CKPT = {"dqn": "qnet_final.pt", "ppo": "actor_critic_final.pt", "ac": "actor_final.pt", "ca": "actor_final.pt"}
+CKPT = {"dqn": "qnet_final.pt", "ppo": "actor_critic_final.pt", "ac": "actor_final.pt", "ca": "actor_final.pt", "gnn_ca": "actor_final.pt"}
 args = argparse.Namespace(net_file=DEFAULT_NET, route_file=DEFAULT_ROUTE)
 print(f"{'run':12s}{'eligible decisions':>20s}{'votes switch':>14s}")
-for algo in ("dqn", "ppo", "ac", "ca"):
+for algo in ("dqn", "ppo", "ac", "ca", "gnn_ca"):
     for seed in (0, 1, 2):
         ck = os.path.join(ROOT, "runs", f"{algo}_seed{seed}", CKPT[algo])
         if not os.path.exists(ck):

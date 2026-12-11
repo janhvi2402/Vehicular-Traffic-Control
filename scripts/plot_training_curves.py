@@ -17,17 +17,19 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ------------------------------------------------------------------ #
-ALGOS = ["dqn", "ppo", "ac", "ca"]        # EDIT
+ALGOS = ["dqn", "ppo", "ac", "ca", "gnn_ca"]        # EDIT
 SEEDS = [0, 1, 2]                   # EDIT
 SMOOTH = 10                   # episodes
 # ------------------------------------------------------------------ #
 STEPS_PER_EPISODE = 720
-COLORS = {"dqn": "#0F6E56", "ppo": "#2B5FA8", "ac": "#B5651D", "ca": "#7B3FA0"}
-LABELS = {"dqn": "DQN", "ppo": "PPO", "ac": "AC", "ca": "CA"}
+COLORS = {"dqn": "#0F6E56", "ppo": "#2B5FA8", "ac": "#B5651D", "ca": "#7B3FA0", "gnn_ca": "#C0392B"}
+LABELS = {"dqn": "DQN", "ppo": "PPO", "ac": "AC", "ca": "CA", "gnn_ca": "GNN-CA"}
 EXTRA = {"dqn": [("loss", "DQN Huber loss", True), ("epsilon", "epsilon (exploration)", False)],
          "ppo": [("entropy", "policy entropy", False), ("value_loss", "value loss", True), ("policy_loss", "policy loss", False)],
-         "ac": [("entropy", "policy entropy", False), ("critic_loss", "critic loss", True), ("abs_td_error", "|TD error|", True)],
-         "ca": [("entropy", "policy entropy", False), ("critic_loss", "critic loss", True), ("abs_td_error", "|TD error|", True)]}
+         # AC / CA / GNN-CA trained by twotimescale/ (the old online runs had critic_loss / abs_td_error instead)
+         **{a: [("entropy", "policy entropy", False), ("value_loss", "critic (value) loss", True),
+                ("greedy_switch_rate", "greedy switch rate (1 = always-switch)", False),
+                ("timer_score", "timer score (0 = fixed timer / always-switch)", False)] for a in ("ac", "ca", "gnn_ca")}}
 
 
 def load(algo, seed):

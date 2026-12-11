@@ -15,13 +15,13 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # ------------------------------------------------------------------ #
-ALGOS = ["dqn", "ppo", "ac", "ca"]        # EDIT: one algorithm ("ppo") gives the single-algorithm figure
+ALGOS = ["dqn", "ppo", "ac", "ca", "gnn_ca"]        # EDIT: one algorithm ("ppo") gives the single-algorithm figure
 SEEDS = [0, 1, 2]                   # EDIT: training seeds that were trained AND evaluated, e.g. [0, 1, 2]
 NETS = [("4x4", "4x4 grid\n(trained on)", 16), ("3x3", "3x3 grid\n(unseen topology)", 9)]   # (tag, label, n_junctions)
 OUT_DIR = os.path.join(ROOT, "runs", "aggregate")
 # ------------------------------------------------------------------ #
-COLORS = {"dqn": "#0F6E56", "ppo": "#2B5FA8", "ac": "#B5651D", "ca": "#7B3FA0", "max_pressure": "#7A7A7A", "fixed_cycle": "#854F0B"}
-LABELS = {"dqn": "DQN", "ppo": "PPO", "ac": "AC", "ca": "CA", "max_pressure": "Max-pressure", "fixed_cycle": "Fixed 10 s (tuned)"}
+COLORS = {"dqn": "#0F6E56", "ppo": "#2B5FA8", "ac": "#B5651D", "ca": "#7B3FA0", "gnn_ca": "#C0392B", "max_pressure": "#7A7A7A", "fixed_cycle": "#854F0B"}
+LABELS = {"dqn": "DQN", "ppo": "PPO", "ac": "AC", "ca": "CA", "gnn_ca": "GNN-CA", "max_pressure": "Max-pressure", "fixed_cycle": "Fixed 10 s (tuned)"}
 LABELS.update({"fixed_time_90": "Fixed-time 90 s", "fixed_time_60": "Fixed-time 60 s"})
 COLORS.update({"fixed_time_90": "#C98A00", "fixed_time_60": "#E6B422"})
 # Set by scripts/make_fixed_time_figures.py: improvement against one fixed-time plan (BASELINE_KEY), read summary_fixedtime.json

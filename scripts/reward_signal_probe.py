@@ -42,7 +42,7 @@ def episode(policy, seed):
         obs, r, te, tr, info = env.step(policy(obs))
         rows.append(info["agent_rewards"].copy())
         if te or tr: break
-    return np.array(rows)                                   # steps x junctions
+    return np.array(rows)                            # steps x junctions       
 
 
 res = {}

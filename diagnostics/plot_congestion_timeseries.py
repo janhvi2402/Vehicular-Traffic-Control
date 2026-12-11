@@ -21,7 +21,7 @@ def main():
     p = argparse.ArgumentParser()
     add_common_args(p)
     args, _ = p.parse_known_args()
-    policy, cfg = load_policy(args.algo, args.checkpoint)
+    policy, cfg = load_policy(args.algo, args.checkpoint, args.net_file)
     env = make_env(args, cfg)
     log = run_logged_episode(env, policy, args.seed)
     dt = env.cfg.decision_interval
