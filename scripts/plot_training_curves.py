@@ -90,10 +90,17 @@ for a, runs in data.items():
     fig.tight_layout(); out = os.path.join(ROOT, "runs", "aggregate", f"training_curves_{a}.png"); fig.savefig(out, dpi=150); plt.close(fig); print("saved", out)
 
 if len(data) > 1:
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
+    fig, axes = plt.subplots(1, 3, figsize=(18, 4.4))
     for a, runs in data.items():
         draw(axes[0], a, runs, wait_col(runs), "Waiting time per episode (training)")
-        draw(axes[1], a, runs, "episode_reward", "Episode reward (training)")
+        draw(axes[1], a, runs, wait_col(runs), "Waiting time, zoom on episodes 50-500")
+        draw(axes[2], a, runs, "episode_reward", "Episode reward (training)")
+    # zoomed panel: skip the first 50 episodes so the converged levels can be told apart
+    axes[1].set_xlim(50 * STEPS_PER_EPISODE, 500 * STEPS_PER_EPISODE)
+    tail = [v for a, runs in data.items() for v in smooth(stack(runs, wait_col(runs))[1], SMOOTH)[50:] if np.isfinite(v)]
+    if tail:
+        lo, hi = np.percentile(tail, 1), np.percentile(tail, 99)
+        axes[1].set_ylim(lo - 0.15 * (hi - lo), hi + 0.25 * (hi - lo))
     for ax in axes: ax.legend()
     fig.suptitle("Training convergence (includes each algorithm's own exploration; the final comparison is the greedy evaluation)", fontsize=10)
     fig.tight_layout(); out = os.path.join(ROOT, "runs", "aggregate", "training_curves_compare.png"); fig.savefig(out, dpi=150); plt.close(fig); print("saved", out)
